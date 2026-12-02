@@ -208,6 +208,11 @@ h3 { font-size: 1rem; margin: 0 0 0.4em; }
 .mission-btn:hover, .mission-btn.active { border-color: var(--accent); }
 .tagline { color: var(--accent-2) !important; font-size: 0.85rem; margin: 10px 0 0; }
 .adv-list { color: var(--muted); font-size: 0.88rem; padding-left: 18px; margin: 6px 0; }
+.seg-stage { scroll-margin-top: 64px; }
+.cabin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+.cabin-table th { text-align: left; color: var(--accent); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid var(--line-strong); }
+.cabin-table td { padding: 6px; border-bottom: 1px solid var(--line); color: var(--text); }
+.cabin-table td i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 @media (max-width: 900px) {
   .mission-hud { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; }
   .hud-phase span { display: none; }
