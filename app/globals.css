@@ -1,9 +1,7 @@
-/* ROG Fonts is loaded from /public/fonts once the font file is added.
-   Until then the heading stack falls back to a wide system face. */
+/* ROG Lyons Type (public/fonts/ROG.ttf) for headings. */
 @font-face {
   font-family: 'ROG';
-  src: url('/fonts/ROG.woff2') format('woff2'), url('/fonts/ROG.ttf') format('truetype'),
-    url('/fonts/ROG.otf') format('opentype');
+  src: url('/fonts/ROG.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -182,6 +180,11 @@ h3 { font-size: 1rem; margin: 0 0 0.4em; }
 .coming p { color: var(--muted); max-width: 620px; }
 
 .scene-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.9rem; }
+
+.model-credit { font-size: 0.75rem; color: var(--muted); margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.model-credit a, .footer a, .credit-list a, .loader-credit a { color: var(--accent); }
+.credit-list { display: grid; gap: 10px; max-width: 760px; margin-top: 18px; }
+.loader-credit { position: absolute; left: 20px; bottom: 22px; font-size: 0.7rem; color: rgba(255,255,255,0.6); }
 
 .footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; text-align: center; padding: 28px 16px; }
 
