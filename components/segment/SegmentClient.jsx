@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { getSegment } from '@/lib/segments';
 import Footer from '@/components/ui/Footer';
 
+const AuroraViewer = dynamic(() => import('./AuroraViewer'), {
+  ssr: false,
+  loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
+});
+
 const FighterViewer = dynamic(() => import('./FighterViewer'), {
   ssr: false,
   loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
@@ -14,6 +19,7 @@ export default function SegmentClient({ slug }) {
   const s = getSegment(slug);
 
   if (s.slug === 'fighter-aircraft') return <FighterViewer />;
+  if (s.slug === 'strategic-heavy-lift') return <AuroraViewer />;
 
   return (
     <main>
