@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Html, ContactShadows } from '@react-three/drei';
@@ -8,13 +8,15 @@ import { useApp, QUALITY } from '@/lib/store';
 import { FIGHTERS } from '@/lib/fighters';
 import { startJet, stopJet } from '@/lib/audio';
 import Aircraft, { explodedPosition } from '@/components/models/Aircraft';
+import GltfAircraft from '@/components/models/GltfAircraft';
 import SceneBoundary from '@/components/ui/SceneBoundary';
+import ModelCredit from '@/components/ui/ModelCredit';
 
-function Hotspot({ spot, explode, active, onSelect }) {
+function Hotspot({ spot, explode, active, onSelect, real }) {
   const ref = useRef();
   useFrame(() => {
     if (!ref.current) return;
-    const [x, y, z] = explodedPosition(spot.part, spot.pos, explode);
+    const [x, y, z] = real ? spot.mpos : explodedPosition(spot.part, spot.pos, explode);
     const p = ref.current.position;
     p.x += (x - p.x) * 0.12;
     p.y += (y - p.y) * 0.12;
@@ -41,6 +43,16 @@ function Hotspot({ spot, explode, active, onSelect }) {
 
 function Stage({ fighter, explode, afterburner, activeId, onSelect, quality, autoRotate }) {
   const active = fighter.hotspots.find((h) => h.id === activeId);
+  // Real glTF model when assembled; code-built schematic for the exploded view.
+  const real = Boolean(fighter.model) && explode === 0;
+  const schematic = (
+    <Aircraft
+      variant={fighter.variant}
+      explode={explode}
+      afterburner={afterburner}
+      highlight={active?.part ?? null}
+    />
+  );
   return (
     <>
       <color attach="background" args={['#070b11']} />
@@ -49,14 +61,22 @@ function Stage({ fighter, explode, afterburner, activeId, onSelect, quality, aut
       <directionalLight position={[12, 18, 10]} intensity={2.4} castShadow={quality.shadows} />
       <directionalLight position={[-14, 6, -12]} intensity={0.7} color="#ffb35c" />
       <group rotation={[0, Math.PI * 0.75, 0]}>
-        <Aircraft
-          variant={fighter.variant}
-          explode={explode}
-          afterburner={afterburner}
-          highlight={active?.part ?? null}
-        />
+        {real ? (
+          <Suspense fallback={schematic}>
+            <GltfAircraft id={fighter.model} afterburner={afterburner} />
+          </Suspense>
+        ) : (
+          schematic
+        )}
         {fighter.hotspots.map((h) => (
-          <Hotspot key={h.id} spot={h} explode={explode} active={h.id === activeId} onSelect={onSelect} />
+          <Hotspot
+            key={h.id}
+            spot={h}
+            explode={explode}
+            real={real && Boolean(h.mpos)}
+            active={h.id === activeId}
+            onSelect={onSelect}
+          />
         ))}
       </group>
       <ContactShadows position={[0, -3.2, 0]} opacity={0.5} scale={60} blur={2.4} far={10} />
@@ -131,7 +151,7 @@ export default function FighterViewer() {
 
         <div className="stage-tools">
           <button type="button" className={`chip ${explode ? 'active' : ''}`} onClick={() => setExplode(explode ? 0 : 1)}>
-            {explode ? '⊟ Assemble' : '⊞ Exploded view'}
+            {explode ? '⊟ Assemble' : fighter.model ? '⊞ Exploded schematic' : '⊞ Exploded view'}
           </button>
           <button type="button" className={`chip ${autoRotate ? 'active' : ''}`} onClick={() => setAutoRotate((v) => !v)}>
             ↻ Auto-rotate
@@ -228,6 +248,13 @@ export default function FighterViewer() {
           ))}
         </div>
 
+        {fighter.model && (
+          <p style={{ fontSize: '0.85rem' }}>
+            The 3D model is a Su-30 airframe repainted in Indian Air Force roundels. Use the exploded schematic to see
+            the main parts separated.
+          </p>
+        )}
+
         <h3 style={{ marginTop: 18 }}>Mission profiles</h3>
         <div className="mission-list">
           {fighter.missions.map((m) => (
@@ -237,6 +264,7 @@ export default function FighterViewer() {
             </div>
           ))}
         </div>
+        {fighter.model && <ModelCredit id={fighter.model} />}
       </aside>
     </main>
   );
