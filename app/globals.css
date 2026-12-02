@@ -188,6 +188,31 @@ h3 { font-size: 1rem; margin: 0 0 0.4em; }
 
 .footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; text-align: center; padding: 28px 16px; }
 
+/* ---------- mission simulator ---------- */
+.stage-layer { position: absolute; inset: 0; }
+.spot-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.spot-layer .hotspot { position: absolute; left: 0; top: 0; pointer-events: auto; visibility: hidden; }
+.mission-hud {
+  position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 6;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 14px; backdrop-filter: blur(10px); max-width: 640px;
+}
+.hud-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.75rem; color: var(--accent); }
+.hud-phase { margin: 6px 0 8px; font-size: 0.85rem; color: var(--muted); }
+.hud-phase strong { color: #fff; margin-right: 8px; font-size: 0.85rem; }
+.hud-timeline { position: relative; }
+.hud-timeline input { width: 100%; accent-color: var(--accent); }
+.hud-marks { position: absolute; left: 0; right: 0; top: -2px; height: 4px; pointer-events: none; }
+.hud-marks span { position: absolute; width: 2px; height: 8px; background: var(--accent-2); transform: translateX(-1px); }
+.mission-btn { text-align: left; background: rgba(255,255,255,0.02); cursor: pointer; transition: border-color 0.2s; }
+.mission-btn:hover, .mission-btn.active { border-color: var(--accent); }
+.tagline { color: var(--accent-2) !important; font-size: 0.85rem; margin: 10px 0 0; }
+.adv-list { color: var(--muted); font-size: 0.88rem; padding-left: 18px; margin: 6px 0; }
+@media (max-width: 900px) {
+  .mission-hud { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; }
+  .hud-phase span { display: none; }
+}
+
 @media (max-width: 900px) {
   .seg-layout { grid-template-columns: 1fr; }
   .seg-stage { min-height: 62svh; height: 62svh; }
