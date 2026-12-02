@@ -65,6 +65,9 @@ export default function IntroLoader() {
       </Canvas>
       </SceneBoundary>
       <div className="loader-caption">MISSING MAN FORMATION · IN MEMORY OF THOSE WHO DID NOT RETURN</div>
+      <div className="loader-credit">
+        Su-27 model by andertan · CC BY 4.0 · <a href="/credits">credits</a>
+      </div>
       <div className="loader-overlay">
         <div className="loader-title">AVGEEKS</div>
         <div className="loader-motto" lang="sa">

@@ -4,10 +4,10 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Trail } from '@react-three/drei';
 import * as THREE from 'three';
-import Aircraft from '@/components/models/Aircraft';
+import GltfAircraft from '@/components/models/GltfAircraft';
 import SkyEnv from './SkyEnv';
 
-// Missing man formation: four Su-27SM in "finger four". At the pull-up
+// Missing man formation: four Su-27s in "finger four". At the pull-up
 // point the No. 3 aircraft climbs vertically out of the formation while the
 // other three hold their line, leaving the gap for the fallen pilot.
 
@@ -57,7 +57,7 @@ function Wingman({ slot, formationZ, trails }) {
     g.rotation.set(pitch, 0, roll);
   });
 
-  const plane = <Aircraft variant="su27" afterburner={slot.missing ? 0.9 : 0.35} weapons={false} />;
+  const plane = <GltfAircraft id="su27" afterburner={slot.missing ? 0.9 : 0.35} />;
 
   return (
     <group ref={ref}>
@@ -65,12 +65,12 @@ function Wingman({ slot, formationZ, trails }) {
       {trails && (
         <>
           <Trail width={1.2} length={14} color="#ffffff" attenuation={(w) => w * w} decay={1}>
-            <mesh ref={tipL} position={[-7.35, 0, 5.2]}>
+            <mesh ref={tipL} position={[-7.35, -1.0, 4.6]}>
               <sphereGeometry args={[0.01]} />
             </mesh>
           </Trail>
           <Trail width={1.2} length={14} color="#ffffff" attenuation={(w) => w * w} decay={1}>
-            <mesh ref={tipR} position={[7.35, 0, 5.2]}>
+            <mesh ref={tipR} position={[7.35, -1.0, 4.6]}>
               <sphereGeometry args={[0.01]} />
             </mesh>
           </Trail>
