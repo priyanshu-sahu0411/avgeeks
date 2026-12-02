@@ -6,6 +6,7 @@ import { OrbitControls, Cloud, Clouds } from '@react-three/drei';
 import * as THREE from 'three';
 import Meridian, { ULD } from '@/components/models/Meridian';
 import SkyEnv from '@/components/scenes/SkyEnv';
+import { HILLS } from '@/lib/hills';
 import { FLIGHT_LENGTH } from '@/lib/meridian';
 import {
   flightState,
@@ -148,16 +149,10 @@ function Buildings({ x = -300, z = -500 }) {
   );
 }
 
+export { HILLS };
+
 function Hills() {
-  const hills = useMemo(
-    () =>
-      Array.from({ length: 16 }, (_, i) => {
-        const a = (i / 16) * Math.PI * 2 + 0.3;
-        const r = 3200 + ((i * 937) % 900);
-        return { p: [Math.cos(a) * r, 0, Math.sin(a) * r - 1000], h: 120 + ((i * 53) % 160), w: 500 + ((i * 211) % 500) };
-      }),
-    [],
-  );
+  const hills = HILLS;
   return hills.map((h, i) => (
     <mesh key={i} position={[h.p[0], h.h / 2 - 2, h.p[2]]}>
       <coneGeometry args={[h.w, h.h, 7]} />
