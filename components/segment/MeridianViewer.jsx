@@ -383,6 +383,9 @@ export default function MeridianViewer() {
           <strong style={{ color: 'var(--text)' }}>{variantInfo.label}:</strong> {variantInfo.note}
         </p>
 
+        <Link href={`/fly?a=${'meridian'}`} className="chip fly-cta">
+          🕹 Fly it yourself
+        </Link>
         <h3 style={{ marginTop: 18 }}>Run a mission</h3>
         <div className="mission-list">
           {FLIGHT_SCENARIOS.map((s) => (

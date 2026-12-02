@@ -366,6 +366,9 @@ export default function HeliViewer() {
         </p>
         <p>{info.summary}</p>
 
+        <Link href={`/fly?a=${platform}`} className="chip fly-cta">
+          🕹 Fly it yourself
+        </Link>
         <h3 style={{ marginTop: 18 }}>Run a mission</h3>
         <div className="mission-list">
           {scenarios.map((s) => (

@@ -49,6 +49,9 @@ export default function TopBar() {
         AV<span>GEEKS</span>
       </Link>
       <div className="topbar-controls">
+        <Link href="/fly" className="chip" title="Fly an aircraft yourself">
+          🕹 <span className="hide-sm">Fly</span>
+        </Link>
         <Link href="/compare" className="chip" title="Compare any two aircraft">
           ⇄ <span className="hide-sm">Compare</span>
         </Link>

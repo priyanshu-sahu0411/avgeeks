@@ -234,6 +234,10 @@ export default function FighterViewer() {
           ))}
         </div>
 
+        <Link href={`/fly?a=${fighter.id === 'fx31' ? 'fx31' : 'su30'}`} className="chip fly-cta" style={{ marginBottom: 16 }}>
+          🕹 Fly it yourself
+        </Link>
+
         <h3>Key parts</h3>
         <div className="platform-tabs">
           {fighter.hotspots.map((h) => (

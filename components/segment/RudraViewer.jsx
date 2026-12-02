@@ -331,6 +331,9 @@ export default function RudraViewer() {
         </p>
         <p>{RUDRA.summary}</p>
 
+        <Link href={`/fly?a=${'rudra'}`} className="chip fly-cta">
+          🕹 Fly it yourself
+        </Link>
         <h3 style={{ marginTop: 18 }}>Run a mission</h3>
         <div className="mission-list">
           {RUDRA.scenarios.map((s) => (
