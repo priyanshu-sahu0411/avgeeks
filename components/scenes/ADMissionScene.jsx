@@ -536,7 +536,7 @@ function BatteryMission({ timeRef, camMode, quality }) {
   const hit = useMemo(() => batteryTarget(BATTERY.hit), []);
   return (
     <>
-      <SkyEnv count={Math.round(quality.clouds * 0.6)} sunElevation={0.1} fogNear={600} fogFar={7000} cloudY={900} spread={4000} cloudScale={8} skyDistance={30000} />
+      <SkyEnv count={Math.round(quality.clouds * 0.6)} sunElevation={0.1} fogNear={600} fogFar={7000} cloudY={900} spread={4000} cloudScale={8} skyDistance={30000} env precipBox={90} />
       <directionalLight position={[-300, 400, 200]} intensity={1.6} castShadow={quality.shadows} />
       <BatteryGround />
       <BatteryLayout timeRef={timeRef} />

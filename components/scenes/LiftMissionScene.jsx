@@ -283,6 +283,7 @@ export default function LiftMissionScene({ scenario: sc, timeRef, playing, rate 
         cloudY={snow ? 120 : 140}
         spread={500}
         cloudScale={2.5}
+        env
       />
       <Terrain kind={sc.terrain} segments={quality.shadows ? 180 : 110} pad={pad} />
       <Helipad pad={pad} snow={snow} />

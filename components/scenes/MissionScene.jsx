@@ -452,6 +452,7 @@ export default function MissionScene({ scenario, timeRef, playing, rate = 1, cam
         cloudY={snow ? 120 : 140}
         spread={500}
         cloudScale={2.5}
+        env
       />
       <Terrain kind={scenario.terrain} segments={quality.shadows ? 180 : 110} />
       {targets.map((tg) => (

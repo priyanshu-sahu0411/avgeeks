@@ -36,7 +36,7 @@ function Hotspot({ spot, active, onSelect }) {
 function AuroraStage({ q, mode, baysOpen, afterburner, activeId, onSelect, autoRotate }) {
   return (
     <>
-      <SkyEnv count={q.clouds} sunElevation={0.22} fogNear={700} fogFar={2600} cloudY={-160} cloudScale={4} spread={1600} />
+      <SkyEnv count={q.clouds} sunElevation={0.22} fogNear={700} fogFar={2600} cloudY={-160} cloudScale={4} spread={1600} env precipBox={220} />
       <ambientLight intensity={0.6} />
       <directionalLight position={[300, 500, 400]} intensity={1.8} />
       <group rotation={[0, Math.PI * 0.8, 0]}>

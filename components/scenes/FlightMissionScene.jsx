@@ -600,7 +600,7 @@ export default function FlightMissionScene({ scenario: sc, timeRef, playing, rat
     <>
       {cruise ? (
         <>
-          <SkyEnv count={0} sunElevation={0.05} fogNear={600} fogFar={2600} />
+          <SkyEnv count={0} sunElevation={0.05} fogNear={600} fogFar={2600} env precipBox={140} />
           <CloudSea count={Math.max(14, quality.clouds * 2)} scroll={CRUISE_SCROLL} timeRef={timeRef} storm />
         </>
       ) : (
@@ -613,6 +613,8 @@ export default function FlightMissionScene({ scenario: sc, timeRef, playing, rat
             cloudY={sc.id === 'departure' ? 175 : 260}
             spread={1400}
             cloudScale={3.2}
+            env
+            precipBox={120}
           />
           <directionalLight position={[-120, 160, 60]} intensity={1.2} castShadow={quality.shadows} />
           <Airport runwayX={freight ? 260 : 0} stand={freight} />
