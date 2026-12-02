@@ -13,6 +13,7 @@ import Rudra from '@/components/models/Rudra';
 import MissionScene from '@/components/scenes/MissionScene';
 import RudraIntroScene from '@/components/scenes/RudraIntroScene';
 import SegmentLoader from '@/components/segment/SegmentLoader';
+import { ExplodeProvider } from '@/components/models/Explode';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 
 // Projects each hotspot's model-space point to the screen and moves its
@@ -35,7 +36,7 @@ function HotspotProjector({ anchor, spotEls }) {
   return null;
 }
 
-function InspectStage({ q, bay, gear, edges, rpm, activeId, autoRotate, spotEls }) {
+function InspectStage({ q, bay, gear, edges, rpm, activeId, autoRotate, spotEls, explode }) {
   const anchor = useRef();
   return (
     <>
@@ -46,7 +47,9 @@ function InspectStage({ q, bay, gear, edges, rpm, activeId, autoRotate, spotEls 
       <directionalLight position={[-14, 6, -12]} intensity={1.4} color="#ffb35c" />
       <directionalLight position={[0, -10, 6]} intensity={0.6} color="#9fc4ff" />
       <group ref={anchor} rotation={[0, Math.PI * 0.72, 0]} position={[0, 0.3, 0]}>
-        <Rudra bay={bay ? 1 : 0} gear={gear} edges={edges} rpm={rpm} highlight={activeId} />
+        <ExplodeProvider value={explode ? 1 : 0}>
+          <Rudra bay={bay ? 1 : 0} gear={gear} edges={edges} rpm={rpm} highlight={activeId} />
+        </ExplodeProvider>
       </group>
       <HotspotProjector anchor={anchor} spotEls={spotEls} />
       <ContactShadows position={[0, -2.1, 0]} opacity={0.55} scale={40} blur={2.4} far={8} />
@@ -79,6 +82,7 @@ export default function RudraViewer() {
   const [activeId, setActiveId] = useState(null);
   const [activeStat, setActiveStat] = useState(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [explode, setExplode] = useState(false);
 
   const [scenarioId, setScenarioId] = useState(RUDRA.scenarios[0].id);
   const [playing, setPlaying] = useState(false);
@@ -169,9 +173,10 @@ export default function RudraViewer() {
                 activeId={activeId}
                 autoRotate={autoRotate}
                 spotEls={spotEls}
+                explode={explode}
               />
             </Canvas>
-            <div className="spot-layer">
+            <div className="spot-layer" style={{ display: explode ? 'none' : undefined }}>
               {RUDRA.hotspots.map((h) => (
                 <button
                   key={h.id}
@@ -216,6 +221,17 @@ export default function RudraViewer() {
               </button>
               <button type="button" className={`chip ${edges ? 'active' : ''}`} onClick={() => setEdges((v) => !v)}>
                 ◇ Stealth facets
+              </button>
+              <button
+                type="button"
+                className={`chip ${explode ? 'active' : ''}`}
+                onClick={() => {
+                  setExplode((v) => !v);
+                  setActiveId(null);
+                }}
+                aria-pressed={explode}
+              >
+                ⧉ {explode ? 'Exploded' : 'Explode'}
               </button>
               <button type="button" className={`chip ${autoRotate ? 'active' : ''}`} onClick={() => setAutoRotate((v) => !v)}>
                 ↻ Auto-rotate

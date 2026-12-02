@@ -14,6 +14,7 @@ import MeridianIntroScene from '@/components/scenes/MeridianIntroScene';
 import SegmentLoader from '@/components/segment/SegmentLoader';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 import { HotspotProjector, HotspotButtons } from '@/components/segment/HotspotLayer';
+import { ExplodeProvider } from '@/components/models/Explode';
 
 const FLAP_SETTINGS = [
   { id: 0, label: 'Flaps up' },
@@ -22,7 +23,7 @@ const FLAP_SETTINGS = [
 ];
 const INTERIOR = ['cabin', 'cargo', 'crewrest', 'avionics'];
 
-function InspectStage({ q, variant, xray, gear, flaps, ground, n1, activeId, autoRotate, spotEls }) {
+function InspectStage({ q, variant, xray, gear, flaps, ground, n1, activeId, autoRotate, spotEls, explode }) {
   const anchor = useRef();
   const { camera, size } = useThree();
   useEffect(() => {
@@ -42,6 +43,7 @@ function InspectStage({ q, variant, xray, gear, flaps, ground, n1, activeId, aut
       <directionalLight position={[-50, 20, -40]} intensity={1.2} color="#ffb35c" />
       <directionalLight position={[0, -30, 20]} intensity={0.4} color="#9fc4ff" />
       <group ref={anchor} rotation={[0, Math.PI * 0.78, 0]} position={[0, -7, 0]}>
+        <ExplodeProvider value={explode ? 1 : 0}>
         <Meridian
           variant={variant}
           xray={xray}
@@ -54,6 +56,7 @@ function InspectStage({ q, variant, xray, gear, flaps, ground, n1, activeId, aut
           highlight={activeId}
           lights
         />
+        </ExplodeProvider>
       </group>
       <HotspotProjector anchor={anchor} spots={MERIDIAN.hotspots} els={spotEls} />
       <ContactShadows position={[0, -6.99, 0]} opacity={0.5} scale={150} blur={2.6} far={20} />
@@ -89,6 +92,7 @@ export default function MeridianViewer() {
   const [activeId, setActiveId] = useState(null);
   const [activeStat, setActiveStat] = useState(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [explode, setExplode] = useState(false);
 
   const [scenarioId, setScenarioId] = useState(FLIGHT_SCENARIOS[0].id);
   const [playing, setPlaying] = useState(false);
@@ -203,9 +207,10 @@ export default function MeridianViewer() {
                 activeId={activeId}
                 autoRotate={autoRotate}
                 spotEls={spotEls}
+                explode={explode}
               />
             </Canvas>
-            <HotspotButtons spots={info.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />
+            {!explode && <HotspotButtons spots={info.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />}
           </div>
           {mode === 'mission' && (
             <div className="stage-layer">
@@ -250,6 +255,17 @@ export default function MeridianViewer() {
               </label>
               <button type="button" className={`chip ${ground ? 'active' : ''}`} onClick={() => setGround((v) => !v)}>
                 ⇤ Spoilers & reverse
+              </button>
+              <button
+                type="button"
+                className={`chip ${explode ? 'active' : ''}`}
+                onClick={() => {
+                  setExplode((v) => !v);
+                  setActiveId(null);
+                }}
+                aria-pressed={explode}
+              >
+                ⧉ {explode ? 'Exploded' : 'Explode'}
               </button>
               <button type="button" className={`chip ${autoRotate ? 'active' : ''}`} onClick={() => setAutoRotate((v) => !v)}>
                 ↻ Auto-rotate

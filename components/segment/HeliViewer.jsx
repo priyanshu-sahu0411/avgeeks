@@ -16,6 +16,7 @@ import HeliIntroScene from '@/components/scenes/HeliIntroScene';
 import SegmentLoader from '@/components/segment/SegmentLoader';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 import { HotspotProjector, HotspotButtons } from '@/components/segment/HotspotLayer';
+import { ExplodeProvider } from '@/components/models/Explode';
 
 const PLATFORMS = { garud: GARUD, vayu: VAYU };
 const VIEW = {
@@ -23,7 +24,7 @@ const VIEW = {
   vayu: { camera: [15, 6, 18], lift: -1.8, min: 9, max: 55 },
 };
 
-function InspectStage({ platform, q, ramp, cargo, doors, variant, rpm, activeId, autoRotate, spotEls }) {
+function InspectStage({ platform, q, ramp, cargo, doors, variant, rpm, activeId, autoRotate, spotEls, explode }) {
   const anchor = useRef();
   const v = VIEW[platform];
   const info = PLATFORMS[platform];
@@ -36,11 +37,13 @@ function InspectStage({ platform, q, ramp, cargo, doors, variant, rpm, activeId,
       <directionalLight position={[-14, 6, -12]} intensity={1.3} color="#ffb35c" />
       <directionalLight position={[0, -10, 6]} intensity={0.5} color="#9fc4ff" />
       <group ref={anchor} rotation={[0, Math.PI * 0.72, 0]} position={[0, v.lift, 0]}>
-        {platform === 'garud' ? (
-          <GarudLift ramp={ramp ? 1 : 0} cargo={cargo} rpm={rpm} highlight={activeId} />
-        ) : (
-          <Vayu doors={doors ? 1 : 0} variant={variant} rpm={rpm} highlight={activeId} />
-        )}
+        <ExplodeProvider value={explode ? 1 : 0}>
+          {platform === 'garud' ? (
+            <GarudLift ramp={ramp ? 1 : 0} cargo={cargo} rpm={rpm} highlight={activeId} />
+          ) : (
+            <Vayu doors={doors ? 1 : 0} variant={variant} rpm={rpm} highlight={activeId} />
+          )}
+        </ExplodeProvider>
       </group>
       <HotspotProjector anchor={anchor} spots={info.hotspots} els={spotEls} />
       <ContactShadows position={[0, v.lift + 0.01, 0]} opacity={0.55} scale={platform === 'garud' ? 70 : 34} blur={2.4} far={10} />
@@ -75,6 +78,7 @@ export default function HeliViewer() {
   const [activeId, setActiveId] = useState(null);
   const [activeStat, setActiveStat] = useState(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [explode, setExplode] = useState(false);
 
   const [scenarioId, setScenarioId] = useState(LIFT_SCENARIOS[0].id);
   const [playing, setPlaying] = useState(false);
@@ -180,9 +184,10 @@ export default function HeliViewer() {
                 activeId={activeId}
                 autoRotate={autoRotate}
                 spotEls={spotEls}
+                explode={explode}
               />
             </Canvas>
-            <HotspotButtons spots={info.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />
+            {!explode && <HotspotButtons spots={info.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />}
           </div>
           {mode === 'mission' && (
             <div className="stage-layer">
@@ -238,6 +243,17 @@ export default function HeliViewer() {
                   </label>
                 </>
               )}
+              <button
+                type="button"
+                className={`chip ${explode ? 'active' : ''}`}
+                onClick={() => {
+                  setExplode((v) => !v);
+                  setActiveId(null);
+                }}
+                aria-pressed={explode}
+              >
+                ⧉ {explode ? 'Exploded' : 'Explode'}
+              </button>
               <button type="button" className={`chip ${autoRotate ? 'active' : ''}`} onClick={() => setAutoRotate((v) => !v)}>
                 ↻ Auto-rotate
               </button>
