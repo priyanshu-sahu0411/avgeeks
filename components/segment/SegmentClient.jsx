@@ -30,6 +30,11 @@ const MeridianViewer = dynamic(() => import('./MeridianViewer'), {
   loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
 });
 
+const ADViewer = dynamic(() => import('./ADViewer'), {
+  ssr: false,
+  loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
+});
+
 export default function SegmentClient({ slug }) {
   const s = getSegment(slug);
 
@@ -38,6 +43,7 @@ export default function SegmentClient({ slug }) {
   if (s.slug === 'attack-helicopters') return <RudraViewer />;
   if (s.slug === 'helicopters') return <HeliViewer />;
   if (s.slug === 'passenger-aircraft') return <MeridianViewer />;
+  if (s.slug === 'air-defence-systems') return <ADViewer />;
 
   return (
     <main>
