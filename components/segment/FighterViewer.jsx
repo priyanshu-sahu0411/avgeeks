@@ -3,45 +3,28 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Html, ContactShadows } from '@react-three/drei';
+import { OrbitControls, ContactShadows } from '@react-three/drei';
 import { useApp, QUALITY } from '@/lib/store';
 import { FIGHTERS } from '@/lib/fighters';
 import { startJet, stopJet } from '@/lib/audio';
 import Aircraft, { explodedPosition } from '@/components/models/Aircraft';
+import { HotspotProjector, HotspotButtons } from '@/components/segment/HotspotLayer';
 import GltfAircraft from '@/components/models/GltfAircraft';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 import ModelCredit from '@/components/ui/ModelCredit';
 
-function Hotspot({ spot, explode, active, onSelect, real }) {
-  const ref = useRef();
-  useFrame(() => {
-    if (!ref.current) return;
-    const [x, y, z] = real ? spot.mpos : explodedPosition(spot.part, spot.pos, explode);
-    const p = ref.current.position;
-    p.x += (x - p.x) * 0.12;
-    p.y += (y - p.y) * 0.12;
-    p.z += (z - p.z) * 0.12;
-  });
-  return (
-    <group ref={ref} position={spot.pos}>
-      <Html center zIndexRange={[20, 0]}>
-        <button
-          type="button"
-          className={`hotspot ${active ? 'active' : ''}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(spot.id);
-          }}
-          aria-label={spot.label}
-        >
-          <span className="hotspot-label">{spot.label}</span>
-        </button>
-      </Html>
-    </group>
-  );
+// Hotspot position for the current view: the glTF model when assembled,
+// or the schematic part as it moves apart.
+function spotPos(h, explode, real) {
+  return real && h.mpos ? h.mpos : explodedPosition(h.part, h.pos, explode);
 }
 
-function Stage({ fighter, explode, afterburner, activeId, onSelect, quality, autoRotate }) {
+function Stage({ fighter, explode, afterburner, activeId, quality, autoRotate, spotEls }) {
+  const anchor = useRef();
+  const smooth = useRef(explode);
+  useFrame(() => {
+    smooth.current += (explode - smooth.current) * 0.12;
+  });
   const active = fighter.hotspots.find((h) => h.id === activeId);
   // Real glTF model when assembled; code-built schematic for the exploded view.
   const real = Boolean(fighter.model) && explode === 0;
@@ -60,7 +43,7 @@ function Stage({ fighter, explode, afterburner, activeId, onSelect, quality, aut
       <hemisphereLight args={['#cfe3ff', '#0b0f14', 0.7]} />
       <directionalLight position={[12, 18, 10]} intensity={2.4} castShadow={quality.shadows} />
       <directionalLight position={[-14, 6, -12]} intensity={0.7} color="#ffb35c" />
-      <group rotation={[0, Math.PI * 0.75, 0]}>
+      <group ref={anchor} rotation={[0, Math.PI * 0.75, 0]}>
         {real ? (
           <Suspense fallback={schematic}>
             <GltfAircraft id={fighter.model} afterburner={afterburner} />
@@ -68,17 +51,8 @@ function Stage({ fighter, explode, afterburner, activeId, onSelect, quality, aut
         ) : (
           schematic
         )}
-        {fighter.hotspots.map((h) => (
-          <Hotspot
-            key={h.id}
-            spot={h}
-            explode={explode}
-            real={real && Boolean(h.mpos)}
-            active={h.id === activeId}
-            onSelect={onSelect}
-          />
-        ))}
       </group>
+      <HotspotProjector anchor={anchor} spots={fighter.hotspots} els={spotEls} posOf={(h) => spotPos(h, smooth.current, real)} />
       <ContactShadows position={[0, -3.2, 0]} opacity={0.5} scale={60} blur={2.4} far={10} />
       <OrbitControls
         makeDefault
@@ -98,6 +72,7 @@ export default function FighterViewer() {
   const sound = useApp((s) => s.sound);
   const [fighterId, setFighterId] = useState(FIGHTERS[0].id);
   const [explode, setExplode] = useState(0);
+  const spotEls = useRef({});
   const [afterburner, setAfterburner] = useState(0.4);
   const [activeId, setActiveId] = useState(null);
   const [activeStat, setActiveStat] = useState(null);
@@ -142,12 +117,13 @@ export default function FighterViewer() {
             explode={explode}
             afterburner={afterburner}
             activeId={activeId}
-            onSelect={selectSpot}
             quality={q}
             autoRotate={autoRotate}
+            spotEls={spotEls}
           />
         </Canvas>
         </SceneBoundary>
+        <HotspotButtons spots={fighter.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />
 
         <div className="stage-tools">
           <button type="button" className={`chip ${explode ? 'active' : ''}`} onClick={() => setExplode(explode ? 0 : 1)}>

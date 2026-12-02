@@ -1,9 +1,9 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Html, ContactShadows } from '@react-three/drei';
+import { OrbitControls, ContactShadows } from '@react-three/drei';
 import { useApp, QUALITY } from '@/lib/store';
 import { AURORA, SU57 } from '@/lib/aurora';
 import { startJet, stopJet } from '@/lib/audio';
@@ -12,39 +12,19 @@ import GltfAircraft from '@/components/models/GltfAircraft';
 import SkyEnv from '@/components/scenes/SkyEnv';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 import ModelCredit from '@/components/ui/ModelCredit';
+import { HotspotProjector, HotspotButtons } from '@/components/segment/HotspotLayer';
 
-function Hotspot({ spot, active, onSelect }) {
-  return (
-    <group position={spot.pos}>
-      <Html center zIndexRange={[20, 0]}>
-        <button
-          type="button"
-          className={`hotspot ${active ? 'active' : ''}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(spot.id);
-          }}
-          aria-label={spot.label}
-        >
-          <span className="hotspot-label">{spot.label}</span>
-        </button>
-      </Html>
-    </group>
-  );
-}
-
-function AuroraStage({ q, mode, baysOpen, afterburner, activeId, onSelect, autoRotate }) {
+function AuroraStage({ q, mode, baysOpen, afterburner, autoRotate, spotEls }) {
+  const anchor = useRef();
   return (
     <>
       <SkyEnv count={q.clouds} sunElevation={0.22} fogNear={700} fogFar={2600} cloudY={-160} cloudScale={4} spread={1600} env precipBox={220} />
       <ambientLight intensity={0.6} />
       <directionalLight position={[300, 500, 400]} intensity={1.8} />
-      <group rotation={[0, Math.PI * 0.8, 0]}>
+      <group ref={anchor} rotation={[0, Math.PI * 0.8, 0]}>
         <Aurora mode={mode} baysOpen={baysOpen} afterburner={afterburner} fighterCount={q.clouds <= 4 ? 16 : 32} />
-        {AURORA.hotspots.map((h) => (
-          <Hotspot key={h.id} spot={h} active={h.id === activeId} onSelect={onSelect} />
-        ))}
       </group>
+      <HotspotProjector anchor={anchor} spots={AURORA.hotspots} els={spotEls} />
       <OrbitControls
         makeDefault
         enablePan={false}
@@ -87,6 +67,7 @@ export default function AuroraViewer() {
   const [activeId, setActiveId] = useState(null);
   const [activeStat, setActiveStat] = useState(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const spotEls = useRef({});
 
   const spot = view === 'aurora' ? AURORA.hotspots.find((h) => h.id === activeId) : null;
   const info = view === 'aurora' ? AURORA : SU57;
@@ -124,15 +105,15 @@ export default function AuroraViewer() {
                 mode={mode}
                 baysOpen={baysOpen}
                 afterburner={afterburner}
-                activeId={activeId}
-                onSelect={selectSpot}
                 autoRotate={autoRotate}
+                spotEls={spotEls}
               />
             ) : (
               <Su57Stage afterburner={afterburner} autoRotate={autoRotate} />
             )}
           </Canvas>
         </SceneBoundary>
+        {view === 'aurora' && <HotspotButtons spots={AURORA.hotspots} els={spotEls} activeId={activeId} onSelect={selectSpot} />}
 
         <div className="stage-tools">
           {view === 'aurora' &&
