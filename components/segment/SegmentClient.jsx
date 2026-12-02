@@ -20,12 +20,18 @@ const RudraViewer = dynamic(() => import('./RudraViewer'), {
   loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
 });
 
+const HeliViewer = dynamic(() => import('./HeliViewer'), {
+  ssr: false,
+  loading: () => <div className="coming"><p>Loading 3D viewer…</p></div>,
+});
+
 export default function SegmentClient({ slug }) {
   const s = getSegment(slug);
 
   if (s.slug === 'fighter-aircraft') return <FighterViewer />;
   if (s.slug === 'strategic-heavy-lift') return <AuroraViewer />;
   if (s.slug === 'attack-helicopters') return <RudraViewer />;
+  if (s.slug === 'helicopters') return <HeliViewer />;
 
   return (
     <main>
