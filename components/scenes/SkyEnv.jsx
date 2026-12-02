@@ -10,7 +10,7 @@ function seeded(n) {
   return x - Math.floor(x);
 }
 
-export default function SkyEnv({ count = 12, spread = 900, night = false, sunElevation = 0.18, fogNear = 250, fogFar = 1400, cloudY = -60, cloudScale = 1 }) {
+export default function SkyEnv({ count = 12, spread = 900, night = false, sunElevation = 0.18, fogNear = 250, fogFar = 1400, cloudY = -60, cloudScale = 1, skyDistance = 4500 }) {
   const clouds = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -35,7 +35,7 @@ export default function SkyEnv({ count = 12, spread = 900, night = false, sunEle
       {night ? (
         <color attach="background" args={['#04070d']} />
       ) : (
-        <Sky distance={4500} sunPosition={sunPos} turbidity={6} rayleigh={1.4} mieCoefficient={0.005} mieDirectionalG={0.85} />
+        <Sky distance={skyDistance} sunPosition={sunPos} turbidity={6} rayleigh={1.4} mieCoefficient={0.005} mieDirectionalG={0.85} />
       )}
       <fog attach="fog" args={[night ? '#04070d' : '#a9c3dc', fogNear, fogFar]} />
       <hemisphereLight args={[night ? '#25324a' : '#d8e8ff', night ? '#05070a' : '#5a6a55', night ? 0.35 : 0.9]} />
