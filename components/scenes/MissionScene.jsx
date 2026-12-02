@@ -30,13 +30,13 @@ const smooth = THREE.MathUtils.smoothstep;
 
 // ---------- terrain ----------
 
-export function Terrain({ kind = 'plains', segments = 160 }) {
+export function Terrain({ kind = 'plains', segments = 160, pad = null }) {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(620, 820, segments, Math.round(segments * 1.3));
     g.rotateX(-Math.PI / 2);
     g.translate(0, 0, -60);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, terrainHeight(p.getX(i), p.getZ(i), kind));
+    for (let i = 0; i < p.count; i++) p.setY(i, terrainHeight(p.getX(i), p.getZ(i), kind, pad));
     g.computeVertexNormals();
     const nr = g.attributes.normal;
     const colors = [];
@@ -60,7 +60,7 @@ export function Terrain({ kind = 'plains', segments = 160 }) {
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     return g;
-  }, [kind, segments]);
+  }, [kind, segments, pad]);
   return (
     <mesh geometry={geo} receiveShadow>
       <meshStandardMaterial vertexColors roughness={0.95} flatShading />
