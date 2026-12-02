@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
+import { EPart } from './Explode';
 
 // RudraStealth-X, built in code from the blueprint: faceted fuselage,
 // five-blade main rotor, ducted tail fan, gull-wing weapons bays and a
@@ -252,7 +253,8 @@ export default function Rudra({
         {edges && <Edges threshold={12} color={edgeColor} />}
       </mesh>
 
-      {/* canopy */}
+      <EPart offset={[0, 1.4, -1]} label="Tandem cockpit" at={[0, 2.3, -4.2]}>
+{/* canopy */}
       <mesh geometry={canopy} castShadow>
         <meshPhysicalMaterial
           color="#0c1116"
@@ -270,9 +272,11 @@ export default function Rudra({
         <meshStandardMaterial color="#1b2027" />
       </mesh>
 
+      </EPart>
       {/* engine nacelles, intakes and exhausts */}
       {[1, -1].map((sx) => (
-        <group key={sx}>
+        <EPart key={sx} offset={[sx * 1.3, 1.0, 0]} label={sx > 0 ? 'Engines & IR suppression' : null} at={[0.9, 2.7, 1.6]}>
+        <group>
           <mesh position={[0.72 * sx, 1.72, 1.6]} rotation={[0, 0, -0.35 * sx]} castShadow>
             <boxGeometry args={[0.75, 0.55, 2.6]} />
             <meshStandardMaterial {...paint} emissive={highlight === 'engines' ? '#0d2a3a' : '#000000'} />
@@ -287,15 +291,19 @@ export default function Rudra({
             <meshStandardMaterial color="#1a0f08" emissive="#ff6a1a" emissiveIntensity={0.35 * rpm} />
           </mesh>
         </group>
+        </EPart>
       ))}
 
-      {/* EW / datalink fairing on the spine */}
+      <EPart offset={[0, 0.5, 2.8]} label="EW suite" at={[0, 2.4, 1.2]}>
+{/* EW / datalink fairing on the spine */}
       <mesh position={[0, 1.88, 1.2]} castShadow>
         <boxGeometry args={[0.45, 0.22, 1.4]} />
         <meshStandardMaterial {...paint} emissive={highlight === 'ew' ? '#0d2a3a' : '#000000'} />
       </mesh>
 
-      {/* rotor mast, hub, blades and blur disc */}
+      </EPart>
+      <EPart offset={[0, 2.6, 0]} label="Low-noise main rotor" at={[0, 3.3, 0.2]}>
+{/* rotor mast, hub, blades and blur disc */}
       <mesh position={[0, 2.15, 0.2]}>
         <cylinderGeometry args={[0.16, 0.24, 0.6, 8]} />
         <meshStandardMaterial color="#1d2229" metalness={0.6} roughness={0.4} flatShading />
@@ -329,7 +337,9 @@ export default function Rudra({
         <meshBasicMaterial color="#9fb3c8" transparent opacity={0.12} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* nose sensor turret and chain cannon */}
+      </EPart>
+      <EPart offset={[0, -1.2, -2]} label="Sensor turret & cannon" at={[0, -1.9, -6]}>
+{/* nose sensor turret and chain cannon */}
       <group ref={turret} position={[0, -1.02, -6.7]}>
         <mesh>
           <sphereGeometry args={[0.33, 14, 10]} />
@@ -356,11 +366,15 @@ export default function Rudra({
         </mesh>
       </group>
 
-      {/* weapons bays */}
+      </EPart>
+      <EPart offset={[0, -1.5, 0.6]} label="Internal weapons bays" at={[-0.6, -3.1, 2.4]}>
+{/* weapons bays */}
       <Bay openRef={openRef} side="R" spent={spent} paint={paint} />
       <Bay openRef={openRef} side="L" spent={spent} paint={paint} />
 
-      {/* canted fin, stabilisers and ducted fan */}
+      </EPart>
+      <EPart offset={[0, 0.4, 3]} label="Tail & ducted fan" at={[0, 2.3, 8.3]}>
+{/* canted fin, stabilisers and ducted fan */}
       <mesh geometry={fin} position={[0, 0.62, 7.2]} rotation={[0, -Math.PI / 2, 0]} castShadow>
         <meshStandardMaterial {...paint} side={THREE.DoubleSide} />
         {edges && <Edges threshold={12} color={edgeColor} />}
@@ -386,10 +400,12 @@ export default function Rudra({
         </group>
       </group>
 
+      </EPart>
       {/* markings: roundels and fin flash */}
       {[1, -1].map((sx) => (
         <Roundel key={sx} position={[1.12 * sx, 0.62, -2.1]} rotation={[0, 0, -1.13 * sx]} r={0.3} />
       ))}
+      <EPart offset={[0, 0.4, 3]}>
       {[1, -1].map((sx) =>
         ['#f28c28', '#ffffff', '#138808'].map((col, i) => (
           <mesh key={`${sx}${col}`} position={[0.075 * sx, 2.0 - i * 0.16, 8.3]} rotation={[0, (sx * Math.PI) / 2, 0]}>
@@ -398,6 +414,7 @@ export default function Rudra({
           </mesh>
         )),
       )}
+      </EPart>
 
       {/* lights */}
       {lights && (
@@ -418,6 +435,7 @@ export default function Rudra({
       )}
 
       {/* retractable wheels */}
+      <EPart offset={[0, -1.4, -0.6]} label="Retractable wheels" at={[1.2, -2.0, 0.9]}>
       <group ref={gearGroup}>
         {[
           [1.0, 0.9],
@@ -436,6 +454,7 @@ export default function Rudra({
           </group>
         ))}
       </group>
+      </EPart>
 
     </group>
   );

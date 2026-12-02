@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { EPart } from './Explode';
 import { loft, boxy, plate } from './geometry';
 import { Soldier, Stretcher } from './Cargo';
 
@@ -114,18 +115,24 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
 
   return (
     <group>
+      <EPart offset={[0, 0, -1.4]}>
       <mesh geometry={nose} castShadow>
         <meshStandardMaterial {...paint} side={THREE.DoubleSide} />
       </mesh>
+      </EPart>
       <mesh geometry={cabin} castShadow>
         <meshStandardMaterial {...paint} emissive={glow('cabin')} side={THREE.DoubleSide} />
       </mesh>
+      <EPart offset={[0, 0.4, 2.5]}>
       <mesh geometry={tail} castShadow>
         <meshStandardMaterial {...paint} emissive={glow('protect')} side={THREE.DoubleSide} />
       </mesh>
+      </EPart>
+      <EPart offset={[0, 0.8, -1.8]} label="Glass cockpit" at={[0, 2.3, -3.9]} size={0.5}>
       <mesh geometry={canopy}>
         <meshPhysicalMaterial color="#0b1015" roughness={0.08} metalness={0.9} clearcoat={1} flatShading emissive={glow('cockpit')} />
       </mesh>
+      </EPart>
 
       {/* cabin interior, fixed side panels and sliding doors */}
       <mesh position={[0, 1.42, -1.05]}>
@@ -148,7 +155,8 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
         </group>
       ))}
       {[doorR, doorL].map((ref, i) => (
-        <group key={i} ref={ref}>
+        <EPart key={i} offset={[i ? -1.6 : 1.6, 0, 0]} label={i ? null : 'Sliding doors'} at={[1.15, 2.4, -0.6]} size={0.5}>
+        <group ref={ref}>
           <mesh castShadow>
             <boxGeometry args={[0.05, DOOR.h + 0.08, doorLen]} />
             <meshStandardMaterial {...paint} emissive={glow('cabin')} />
@@ -158,9 +166,11 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
             <meshPhysicalMaterial color="#0d1318" roughness={0.1} metalness={0.8} />
           </mesh>
         </group>
+        </EPart>
       ))}
 
-      {/* engines and rotor */}
+      <EPart offset={[0, 1.2, 0.6]} label="Twin turboshafts" at={[0, 3.3, 1.2]} size={0.5}>
+{/* engines and rotor */}
       <mesh position={[0, 2.68, 0.9]} castShadow>
         <boxGeometry args={[1.35, 0.5, 3.0]} />
         <meshStandardMaterial {...paint} emissive={glow('engines')} />
@@ -177,7 +187,9 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
           </mesh>
         </group>
       ))}
-      <mesh position={[0, 3.15, 0.3]}>
+      </EPart>
+      <EPart offset={[0, 2.4, 0]} label="Main rotor" at={[0, 4.1, 0.3]} size={0.5}>
+<mesh position={[0, 3.15, 0.3]}>
         <cylinderGeometry args={[0.13, 0.2, 0.6, 8]} />
         <meshStandardMaterial color="#22272c" metalness={0.6} />
       </mesh>
@@ -204,7 +216,9 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
         <meshBasicMaterial color="#9fb3c8" transparent opacity={0.1} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* tail */}
+      </EPart>
+      <EPart offset={[0, 0.4, 2.5]} label="Tail rotor & fin" at={[0.3, 4.6, 8.0]} size={0.5}>
+{/* tail */}
       <mesh geometry={fin} position={[0, 1.88, 7.3]} rotation={[0, -Math.PI / 2, 0]} castShadow>
         <meshStandardMaterial {...paint} emissive={glow('tail')} side={THREE.DoubleSide} />
       </mesh>
@@ -231,6 +245,7 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
         )),
       )}
 
+      </EPart>
       {/* roundels */}
       {[1.095, -1.095].map((x) => (
         <group key={x} position={[x, 1.55, 0.85]} rotation={[0, 0, Math.PI / 2]}>
@@ -247,7 +262,8 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
         </group>
       ))}
 
-      {/* skids, EO/IR ball, hook */}
+      <EPart offset={[0, -1.2, 0]} label="Skids, EO/IR ball & hook" at={[0, -0.5, -1.2]} size={0.5}>
+{/* skids, EO/IR ball, hook */}
       {[1.05, -1.05].map((x) => (
         <group key={x}>
           <mesh position={[x, 0.08, -0.3]} rotation={[Math.PI / 2, 0, 0]}>
@@ -275,6 +291,7 @@ export default function Vayu({ doors = 0, rpm = 1, variant = 'troops', seatFrom 
         <meshStandardMaterial color="#202326" emissive={glow('hook')} />
       </mesh>
 
+      </EPart>
       {lights && (
         <>
           <mesh position={[1.16, 1.0, 1.2]}>

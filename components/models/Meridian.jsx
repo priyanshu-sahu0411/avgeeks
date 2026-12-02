@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { EPart } from './Explode';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { VARIANT_TITLE } from '@/lib/meridian';
 
@@ -996,10 +997,12 @@ export default function Meridian({
             <meshStandardMaterial map={title} {...decalProps} />
           </mesh>
           {/* wing-to-body fairing */}
-          <mesh position={[0, 3.75, -1.8]} scale={[4.25, 1.25, 15.5]}>
-            <sphereGeometry args={[1, 32, 16]} />
-            <meshStandardMaterial color="#0f1d40" roughness={0.4} metalness={0.2} />
-          </mesh>
+          <EPart offset={[0, -6, 0]} label="Wing-to-body fairing" at={[0, 1.4, -1.8]} size={2.2}>
+            <mesh position={[0, 3.75, -1.8]} scale={[4.25, 1.25, 15.5]}>
+              <sphereGeometry args={[1, 32, 16]} />
+              <meshStandardMaterial color="#0f1d40" roughness={0.4} metalness={0.2} />
+            </mesh>
+          </EPart>
         </>
       )}
 
@@ -1024,16 +1027,26 @@ export default function Meridian({
       {/* wings, engines, gear: right side, then mirrored */}
       {[1, -1].map((s) => (
         <group key={s} scale={[s, 1, 1]}>
-          <Wing flapsRef={flapsRef} spoilersRef={spoilersRef} glow={glow('wing')} side={s} />
-          <Engine n1Ref={n1Ref} reverseRef={reverseRef} glow={glow('engine')} />
-          <MainGear gearRef={gearRef} glow={glow('gear')} />
-          <group position={[0, 0, 0]}>
+          <EPart offset={[9, 1.5, 2]} label={s > 0 ? 'Wing, flaps & spoilers' : null} at={[22, 10, 8]} size={2.2}>
+            <Wing flapsRef={flapsRef} spoilersRef={spoilersRef} glow={glow('wing')} side={s} />
+          </EPart>
+          <EPart offset={[5, -5, -7]} label={s > 0 ? 'AE-900 engines' : null} at={[11.8, 6.5, -5]} size={2.2}>
+            <Engine n1Ref={n1Ref} reverseRef={reverseRef} glow={glow('engine')} />
+          </EPart>
+          <EPart offset={[2, -4, 0]} label={s > 0 ? 'Main gear (6-wheel)' : null} at={[5.8, -1, 6]} size={2.2}>
+            <MainGear gearRef={gearRef} glow={glow('gear')} />
+          </EPart>
+          <EPart offset={[6, 1, 6]} label={s > 0 ? 'Horizontal stabiliser' : null} at={[8, 11.5, 36]} size={2.2}>
             <Stabiliser />
-          </group>
+          </EPart>
         </group>
       ))}
-      <NoseGear gearRef={gearRef} />
-      <Fin glow={glow('tail')} />
+      <EPart offset={[0, -3, -4]} label="Nose gear" at={[0, -1, -33.6]} size={2.2}>
+        <NoseGear gearRef={gearRef} />
+      </EPart>
+      <EPart offset={[0, 8, 5]} label="Fin, chevron & tricolour" at={[0, 24, 37]} size={2.2}>
+        <Fin glow={glow('tail')} />
+      </EPart>
 
       {/* beacons */}
       <mesh ref={beacon} position={[0, 11.28, -6]}>

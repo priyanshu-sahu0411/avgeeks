@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { EPart } from './Explode';
 import { loft, boxy } from './geometry';
 import { Vehicle4x4, Howitzer, Container, Bladders, ReliefPallets } from './Cargo';
 
@@ -176,7 +177,8 @@ export default function GarudLift({ ramp = 0, rpm = 1, cargo = null, highlight =
         </group>
       )}
 
-      {/* rear ramp */}
+      <EPart offset={[0, -1.5, 5]} label="Rear loading ramp" at={[0, 1.4, 12.6]} size={0.9}>
+{/* rear ramp */}
       <group ref={rampRef} position={[0, HINGE[0], HINGE[1]]} rotation={[RAMP_CLOSED, 0, 0]}>
         <mesh position={[0, 0.06, RAMP_LEN / 2]} castShadow>
           <boxGeometry args={[3.3, 0.12, RAMP_LEN]} />
@@ -188,30 +190,42 @@ export default function GarudLift({ ramp = 0, rpm = 1, cargo = null, highlight =
         </mesh>
       </group>
 
-      {/* cockpit glass */}
+      </EPart>
+      <EPart offset={[0, 1.8, -3]} label="Fly-by-wire cockpit" at={[0, 4.4, -13.6]} size={0.9}>
+{/* cockpit glass */}
       <mesh geometry={canopy}>
         <meshPhysicalMaterial color="#0b1015" roughness={0.08} metalness={0.9} clearcoat={1} flatShading emissive={glow('cockpit')} />
       </mesh>
 
+      </EPart>
       {/* pylons, engines and rotors */}
+      <EPart offset={[0, 2, -3]}>
       <mesh geometry={fwdPylon} castShadow>
         <meshStandardMaterial {...paint} emissive={glow('fwdrotor')} />
       </mesh>
+      </EPart>
+      <EPart offset={[0, 2, 3]}>
       <mesh geometry={aftPylon} castShadow>
         <meshStandardMaterial {...paint} emissive={glow('aftrotor')} />
       </mesh>
+      </EPart>
+      <EPart offset={[0, 5, -3]} label="Forward rotor" at={[0, 7.4, -11]} size={0.9}>
       <mesh position={[0, 5.75, -11.0]}>
         <cylinderGeometry args={[0.22, 0.3, 0.9, 8]} />
         <meshStandardMaterial color="#22272c" metalness={0.6} />
       </mesh>
+      <Rotor position={GARUD_FWD_HUB} dir={1} spinRef={spinRef} highlight={highlight === 'fwdrotor'} />
+      </EPart>
+      <EPart offset={[0, 5, 3]} label="Aft rotor" at={[0, 9.2, 9.4]} size={0.9}>
       <mesh position={[0, 7.65, 9.4]}>
         <cylinderGeometry args={[0.22, 0.3, 0.7, 8]} />
         <meshStandardMaterial color="#22272c" metalness={0.6} />
       </mesh>
-      <Rotor position={GARUD_FWD_HUB} dir={1} spinRef={spinRef} highlight={highlight === 'fwdrotor'} />
       <Rotor position={GARUD_AFT_HUB} dir={-1} spinRef={spinRef} highlight={highlight === 'aftrotor'} />
+      </EPart>
       {[1.75, -1.75].map((x) => (
-        <group key={x} position={[x, 5.0, 7.4]}>
+        <EPart key={x} offset={[x * 1.4, 2.5, 1.5]} label={x > 0 ? 'Turboshaft engines' : null} at={[x, 6.4, 7.4]} size={0.9}>
+        <group position={[x, 5.0, 7.4]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.62, 0.55, 4.2, 14]} />
             <meshStandardMaterial {...paint} flatShading={false} emissive={glow('engines')} />
@@ -229,9 +243,11 @@ export default function GarudLift({ ramp = 0, rpm = 1, cargo = null, highlight =
             <meshStandardMaterial {...paint} />
           </mesh>
         </group>
+        </EPart>
       ))}
 
-      {/* sponsons, wheels, hook */}
+      <EPart offset={[0, -2.5, 0]} label="Sponsons, wheels & cargo hooks" at={[0, -0.4, -2]} size={0.9}>
+{/* sponsons, wheels, hook */}
       {[2.05, -2.05].map((x) => (
         <mesh key={x} position={[x, 1.35, -2.0]} castShadow>
           <boxGeometry args={[0.55, 0.8, 14]} />
@@ -260,6 +276,7 @@ export default function GarudLift({ ramp = 0, rpm = 1, cargo = null, highlight =
         <meshStandardMaterial color="#202326" metalness={0.7} emissive={glow('hook')} />
       </mesh>
 
+      </EPart>
       {/* windows and markings */}
       {[1.905, -1.905].map((x) =>
         [-9, -6.5, -4, -1.5, 1, 3.5, 6].map((z) => (
