@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { OrbitControls, ContactShadows } from '@react-three/drei';
-import * as THREE from 'three';
 import { useApp, QUALITY } from '@/lib/store';
 import { RUDRA, MISSION_LENGTH } from '@/lib/rudra';
 import { getSegment } from '@/lib/segments';
@@ -15,26 +14,7 @@ import RudraIntroScene from '@/components/scenes/RudraIntroScene';
 import SegmentLoader from '@/components/segment/SegmentLoader';
 import { ExplodeProvider } from '@/components/models/Explode';
 import SceneBoundary from '@/components/ui/SceneBoundary';
-
-// Projects each hotspot's model-space point to the screen and moves its
-// button (rendered outside the canvas) to match.
-function HotspotProjector({ anchor, spotEls }) {
-  const { camera, size } = useThree();
-  const v = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
-    if (!anchor.current) return;
-    anchor.current.updateWorldMatrix(true, false);
-    RUDRA.hotspots.forEach((h) => {
-      const el = spotEls.current[h.id];
-      if (!el) return;
-      v.set(...h.pos).applyMatrix4(anchor.current.matrixWorld).project(camera);
-      const on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
-      el.style.visibility = on ? 'visible' : 'hidden';
-      el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px) translate(-50%, -50%)`;
-    });
-  });
-  return null;
-}
+import { HotspotProjector } from '@/components/segment/HotspotLayer';
 
 function InspectStage({ q, bay, gear, edges, rpm, activeId, autoRotate, spotEls, explode }) {
   const anchor = useRef();
@@ -51,7 +31,7 @@ function InspectStage({ q, bay, gear, edges, rpm, activeId, autoRotate, spotEls,
           <Rudra bay={bay ? 1 : 0} gear={gear} edges={edges} rpm={rpm} highlight={activeId} />
         </ExplodeProvider>
       </group>
-      <HotspotProjector anchor={anchor} spotEls={spotEls} />
+      <HotspotProjector anchor={anchor} spots={RUDRA.hotspots} els={spotEls} />
       <ContactShadows position={[0, -2.1, 0]} opacity={0.55} scale={40} blur={2.4} far={8} />
       <OrbitControls
         makeDefault
