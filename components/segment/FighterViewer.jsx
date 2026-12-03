@@ -6,7 +6,10 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, ContactShadows } from '@react-three/drei';
 import { useApp, QUALITY } from '@/lib/store';
 import { FIGHTERS } from '@/lib/fighters';
-import { startJet, stopJet } from '@/lib/audio';
+import { startJet, stopJet, flyBy } from '@/lib/audio';
+import { getSegment } from '@/lib/segments';
+import SegmentLoader from '@/components/segment/SegmentLoader';
+import FighterIntroScene from '@/components/scenes/FighterIntroScene';
 import Aircraft, { explodedPosition } from '@/components/models/Aircraft';
 import { HotspotProjector, HotspotButtons } from '@/components/segment/HotspotLayer';
 import GltfAircraft from '@/components/models/GltfAircraft';
@@ -104,6 +107,19 @@ export default function FighterViewer() {
 
   return (
     <main className="seg-layout">
+      <SegmentLoader
+        slug="fighter-aircraft"
+        title="Fighter Aircraft"
+        motto={getSegment('fighter-aircraft').motto}
+        caption="SU-30MKI & FX-31 VAYU · BREAK AT DAWN"
+        Scene={FighterIntroScene}
+        duration={7}
+        camera={{ far: 6000, fov: 40 }}
+        onStart={() => {
+          const id = setTimeout(() => flyBy(2.4), 3300);
+          return () => clearTimeout(id);
+        }}
+      />
       <div className="seg-stage">
         <SceneBoundary>
         <Canvas

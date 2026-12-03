@@ -6,7 +6,7 @@ import { useApp, QUALITY } from '@/lib/store';
 import SceneBoundary from '@/components/ui/SceneBoundary';
 
 // Full-screen 3D intro shown the first time a segment is opened in a visit.
-export default function SegmentLoader({ slug, title, motto, caption, Scene, duration = 6, camera, onStart, onStop }) {
+export default function SegmentLoader({ slug, title, motto, caption, Scene, duration = 7, camera, onStart, onStop }) {
   const quality = useApp((s) => s.quality);
   const sound = useApp((s) => s.sound);
   const seen = useApp((s) => s.seenLoaders[slug]);
@@ -40,8 +40,11 @@ export default function SegmentLoader({ slug, title, motto, caption, Scene, dura
 
   useEffect(() => {
     if (seen || reduced || !sound) return;
-    onStart?.();
-    return () => onStop?.();
+    const cleanup = onStart?.();
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+      onStop?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sound, seen, reduced]);
 

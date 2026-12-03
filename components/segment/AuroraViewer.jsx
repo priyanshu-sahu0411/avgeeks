@@ -6,7 +6,10 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, ContactShadows } from '@react-three/drei';
 import { useApp, QUALITY } from '@/lib/store';
 import { AURORA, SU57 } from '@/lib/aurora';
-import { startJet, stopJet } from '@/lib/audio';
+import { startJet, stopJet, flyBy } from '@/lib/audio';
+import { getSegment } from '@/lib/segments';
+import SegmentLoader from '@/components/segment/SegmentLoader';
+import AuroraIntroScene from '@/components/scenes/AuroraIntroScene';
 import Aurora from '@/components/models/Aurora';
 import GltfAircraft from '@/components/models/GltfAircraft';
 import SkyEnv from '@/components/scenes/SkyEnv';
@@ -91,6 +94,19 @@ export default function AuroraViewer() {
 
   return (
     <main className="seg-layout">
+      <SegmentLoader
+        slug="strategic-heavy-lift"
+        title="Strategic Heavy Lift"
+        motto={getSegment('strategic-heavy-lift').motto}
+        caption="AURORA X-900 · LAUNCHING THE AIR WING"
+        Scene={AuroraIntroScene}
+        duration={7}
+        camera={{ far: 8000, near: 1 }}
+        onStart={() => {
+          const id = setTimeout(() => flyBy(3), 2000);
+          return () => clearTimeout(id);
+        }}
+      />
       <div className="seg-stage">
         <SceneBoundary>
           <Canvas
