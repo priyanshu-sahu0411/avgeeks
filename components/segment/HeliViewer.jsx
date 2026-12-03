@@ -157,7 +157,7 @@ export default function HeliViewer() {
         motto={segment.motto}
         caption="GARUDLIFT-X · M777 UNDERSLUNG OVER THE PASS"
         Scene={HeliIntroScene}
-        duration={6}
+        duration={7}
         onStart={() => startRotor({ level: 1, rate: 13 })}
         onStop={() => stopRotor()}
       />

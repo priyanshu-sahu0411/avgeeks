@@ -177,7 +177,7 @@ export default function MeridianViewer() {
         motto={segment.motto}
         caption="MERIDIAN NX-750 · ABOVE THE CLOUDS AT SUNSET"
         Scene={MeridianIntroScene}
-        duration={6}
+        duration={7}
         camera={{ far: 6000 }}
         onStart={() => {
           startJet({ intensity: 0.8 });

@@ -291,7 +291,7 @@ export default function ADViewer() {
         motto={segment.motto}
         caption="S-400 “SUDARSHAN CHAKRA” · LAUNCH AT DUSK"
         Scene={ADIntroScene}
-        duration={6}
+        duration={7}
         camera={{ far: 8000 }}
         onStart={() => setTimeout(() => launchIntro(), 1300)}
       />

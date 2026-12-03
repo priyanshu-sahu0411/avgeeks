@@ -147,7 +147,7 @@ export default function RudraViewer() {
         motto={segment.motto}
         caption="RUDRASTEALTH-X · UNMASKING OVER THE LAC"
         Scene={RudraIntroScene}
-        duration={6}
+        duration={7}
         onStart={() => startRotor({ level: 1 })}
         onStop={() => stopRotor()}
       />
