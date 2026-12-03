@@ -105,7 +105,17 @@ h3 { font-size: 1rem; margin: 0 0 0.4em; }
 .segment-card .index { color: var(--accent); font-family: var(--font-head); font-size: 0.8rem; }
 .segment-card p { color: var(--muted); margin: 0; font-size: 0.95rem; }
 .segment-card .platforms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-.segment-card .status { position: absolute; top: 18px; right: 18px; font-size: 0.7rem; }
+.segment-card .status { position: absolute; top: 18px; right: 18px; font-size: 0.7rem; z-index: 1; }
+.segment-render {
+  margin: -22px -22px 4px; aspect-ratio: 16 / 9; overflow: hidden; position: relative;
+  border-radius: var(--radius) var(--radius) 0 0; background: #04070b;
+}
+.segment-render img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+.segment-render::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 8, 13, 0) 55%, var(--bg-2) 100%);
+}
+.segment-card:hover .segment-render img { transform: scale(1.04); }
 
 .badge {
   display: inline-block; border-radius: 4px; padding: 2px 7px; font-size: 0.7rem;

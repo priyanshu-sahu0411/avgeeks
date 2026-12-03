@@ -42,6 +42,12 @@ export default function HomeClient() {
         <div className="segment-grid">
           {SEGMENTS.map((s) => (
             <Link key={s.slug} href={`/${s.slug}`} className="segment-card">
+              {s.render && (
+                <div className="segment-render">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.render.src} alt={s.render.alt} width={800} height={450} loading="lazy" decoding="async" />
+                </div>
+              )}
               <span className="index">{s.index}</span>
               <span className={`badge status ${s.status === 'live' ? 'live' : 'soon'}`}>
                 {s.status === 'live' ? 'Live' : 'Coming soon'}
